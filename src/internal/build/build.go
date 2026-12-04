@@ -14,6 +14,7 @@ import (
 	"github.com/ajr-cabbage/sssg/src/internal/config"
 	"github.com/ajr-cabbage/sssg/src/internal/copy"
 	"github.com/yuin/goldmark"
+	"github.com/yuin/goldmark/extension"
 )
 
 type directoryNode struct {
@@ -170,7 +171,14 @@ func processDocument(documentPath, targetPath string) (document, error) {
 
 func mdToHTML(md []byte) (string, error) {
 	var buf bytes.Buffer
-	err := goldmark.Convert(md, &buf)
+	gm := goldmark.New(
+		goldmark.WithExtensions(
+			extension.GFM,
+			extension.Table,
+			extension.TaskList,
+		),
+	)
+	err := gm.Convert(md, &buf)
 	if err != nil {
 		return "", err
 	}

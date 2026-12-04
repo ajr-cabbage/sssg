@@ -50,6 +50,14 @@ func Initialize() error {
 	if err != nil {
 		return err
 	}
+	err = os.WriteFile(filepath.Join(conf.ThemePath, "tokyo-night.css"), []byte(CSSTOKYONIGHT), 0644)
+	if err != nil {
+		return err
+	}
+	err = os.WriteFile(filepath.Join(conf.ThemePath, "catppuccin-mocha.css"), []byte(CSSCATPPUCCIN), 0644)
+	if err != nil {
+		return err
+	}
 	fmt.Println("Complete!")
 	return nil
 }
