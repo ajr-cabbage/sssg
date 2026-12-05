@@ -68,8 +68,7 @@ and updates config.json. Invalid assignments are noted.
 'sssg serve -<flags> <args>'
 Serve the target_path over http.
 If no flags are provided, it will be served on the port in config.json.
-If -p is supplied, the port will be overridden by the argument.
-if -d is supplied, the server will run in detatched mode.`,
+If -p is supplied, the port will be overridden by the argument.`,
 	}
 	commands["theme"] = Command{
 		Name:        "theme",
