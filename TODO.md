@@ -22,7 +22,7 @@
     + [x] wire in "serve" command
     + **ABANDONED** implement "detatch" flag - not advised for futur production use
     + [x] add "-p" flag or just do it as another parameter
-    + [ ] probably remove the -p flag and just hav eit as a positional argument. adding the -p isn't ergonomic and it woudl be nicer if it was more like the tailscale cli. "sssg serve 8080" instead of "tailscale serve -p 8080". no arg can still default to config. 
+    + [ ] probably remove the -p flag and just hav eit as a positional argument. adding the -p isn't ergonomic and it would be nicer if it was more like the tailscale cli. "sssg serve 8080" instead of "sssg serve -p 8080". no arg can still default to config. 
 - Refine build functionality
     + [x] test and probably fix hyperlink functionality. May need to do some path replacement at build
         * used crude strings.CutPrefix implementation.
@@ -40,8 +40,9 @@
     + [x] Add title bar and side bar to default and index templates
     + [x] Make and package a couple of well known color themes
 - Add to configuration
-    + [x] Add "basepath" or similar field to the config. When publishing to gihub pages paths are all mucked up. Being able to add "/_repo-name_/" to every src and href should fix it.
+    + [x] Add "basepath" or similar field to the config. When publishing to gihub pages, paths are all mucked up. Being able to add "/_repo-name_/" to every src and href should fix it.
       + default config
       + writeDocuments func
 - Make build more flexible
-  - [ ] make basepath a flag for the build command like ```sssg build --path "/"``` to override the config. This would make it convenient to test a build locally. Running into issues where build can only do the config basepath required for target deployment (gh pages). Local testing requires using config command to change basepath temporarily or modifying config.json.
+  - [ ] make basepath a flag for the build command like ```sssg build --basepath="/"``` to override the config. This would make it convenient to test a build locally. Running into issues where build can only do the config basepath required for target deployment (gh pages). Local testing requires using config command to change basepath temporarily or modifying config.json. Consider extending this to other config elements that affect build step. This might mean a refactor of the argument parsing.
+  - [ ] **In Progress** Making argument parser to facilitate the above funcitonality
