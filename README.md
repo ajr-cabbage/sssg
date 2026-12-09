@@ -6,40 +6,42 @@ There are a bunch of wonderful site generators out there, but I want one that ma
 
 ## Quick Start
 - Requirements:
-    + go 1.26+
-    + goldmark - ```go get github.com/yuin/goldmark```
-- Clone the repo, ```cd src/``` and ```go build -o ~/go/bin/sssg```
+  - go 1.26+
+  - goldmark - ```go get github.com/yuin/goldmark```
+- Clone the repo ```cd src/"``` and ```go build -o ~go/bin/sssg```
 - See 'Configuration' for first time setup
 
 ## Usage
-sssg <command> -<options> <parameters>
+```sssg <command> -<options> <parameters>```
 - ```sssg init```
-    + initialize a site project in the current directory with application default configuration
+  - initialize a site project in the current directory with application default configuration
 - ```sssg build```
-    + build all markdown in the content directory
+  - build all markdown in the content directory
 - ```sssg config```
-    + ```set <key> <value>``` - modify config.json through via cli
-    + ```get <key>``` - print config value to the console
+  - ```set <key> <value>``` - modify config.json through via cli
+  - ```get <key>``` - print config value to the console
 - ```sssg serve```
-    + no flags - serve your target directory over http on the port specified in config.json
-    + ```-p <port>``` - serve on the specified port, overriding the configuration
+  - no flags - serve your target directory over http on the port specified in config.json
+  - ```<port-num>``` - override the default port
 - ```ssssg theme```
-    + ```<theme-name.css>``` - change themes live - no server restart requried
-- ```sssg help```
-    + no params - list available commands with description
-    + ```<command>``` - show command usage
+  - ```<theme-name>``` - change themes live - no server restart requried
+- ```sssg help <command>```
+  - no params - list available commands with description
+  - ```<command>``` - show command usage
 
 ## Configuration
-config.json - modify directly or edit single values via cli
+config.json - modify directly or edit single values via cli. See "config" command.
 - "source_path" - the source directory for your markdown files
 - "target_path" - the destination directory for generated html
 - "assets_path" - directory for images and other content
 - "template_path" - directory for html templates
 - "theme_path" - css directory to use
+- "base_path" - url path prefix
+- "theme" - css file
 - "port" - default http port
 
 ## Contributing
 - Glad to take contributions. Please fork and sumbit a pull request on the main branch.
 - This was made with learning in mind. For that reason, no LLM contributions.
-    + If you wish to extend with LLMs, no judgement, just please fork. 
+  - If you wish to extend with LLMs, no judgement, just please fork. 
 - If it helps you or your children learn something, it will have been successful.

@@ -3,6 +3,7 @@ package args
 import (
 	"fmt"
 	"reflect"
+	"strconv"
 	"strings"
 )
 
@@ -22,30 +23,89 @@ func NewParser() *Parser {
 	return &p
 }
 
-func (p *Parser) Parse(args []string) ([]string, []Flag, error) {
+func (p *Parser) Parse(args []string) ([]string, error) {
 	if len(args) == 0 {
-		return []string{}, []Flag{}, nil
+		return []string{}, nil
 	}
-	posArgs := []string{}
-	flags := []Flag{}
+	positionalArgs := []string{}
 	for _, arg := range args {
-		if key, found := strings.CutPrefix(arg, "--"); found {
-			if f, ok := p.Flags[key]; ok {
-				flags = append(flags, f)
+		if tag, found := strings.CutPrefix(arg, "--"); found {
+			if strings.Contains(tag, "=") {
+				tokens := strings.SplitN(tag, "=", 2)
+				key := tokens[0]
+				f, ok := p.Flags[key]
+				if !ok {
+					return []string{}, fmt.Errorf("Invalid flag: %s", arg)
+				}
+				switch f.Type {
+				case reflect.TypeFor[bool]():
+					if len(tokens) == 1 {
+						f.Value = true
+						p.Flags[key] = f
+					} else {
+						val, err := strconv.ParseBool(tokens[1])
+						if err != nil {
+							return []string{}, fmt.Errorf("Error parsing bool flag: %s", arg)
+						}
+						f.Value = val
+						p.Flags[key] = f
+					}
+				case reflect.TypeFor[int]():
+					if len(tokens) == 1 {
+						return []string{}, fmt.Errorf("No value passed for flag: %s", arg)
+					} else {
+						val, err := strconv.ParseInt(tokens[1], 10, 32)
+						if err != nil {
+							return []string{}, fmt.Errorf("Error parsing int flag: %s", arg)
+						}
+						f.Value = int(val)
+						p.Flags[key] = f
+					}
+				case reflect.TypeFor[float64]():
+					if len(tokens) == 1 {
+						return []string{}, fmt.Errorf("No value passed for flag: %s", arg)
+					} else {
+						val, err := strconv.ParseFloat(tokens[1], 64)
+						if err != nil {
+							return []string{}, fmt.Errorf("Error parsing float flag: %s", arg)
+						}
+						f.Value = float32(val)
+						p.Flags[key] = f
+					}
+				case reflect.TypeFor[string]():
+					if len(tokens) == 1 {
+						return []string{}, fmt.Errorf("No value passed for flag: %s", arg)
+					} else {
+						trimmed := strings.TrimPrefix(tokens[1], `"`)
+						trimmed = strings.TrimSuffix(trimmed, `"`)
+					}
+				default:
+					return []string{}, fmt.Errorf("Invalid type: %v", f.Type)
+				}
 			} else {
-				return []string{}, []Flag{}, fmt.Errorf("Invalid Flag: %s", arg)
+				f, ok := p.Flags[tag]
+				if !ok {
+					return []string{}, fmt.Errorf("Invalid flag: %s", arg)
+				}
+				if f.Type != reflect.TypeFor[bool]() {
+					return []string{}, fmt.Errorf("No value assignment found for flag: %s", arg)
+				}
+				f.Value = true
+				p.Flags[tag] = f
 			}
-		} else if bundle, found := strings.CutPrefix(arg, "-"); found {
-			fs, err := p.processBundle(bundle)
-			if err != nil {
-				return []string{}, []Flag{}, fmt.Errorf("Invalid Flag Bundle: %s, %w", arg, err)
-			}
-			flags = append(flags, fs...)
 		} else {
-			posArgs = append(posArgs, arg)
+			positionalArgs = append(positionalArgs, arg)
 		}
 	}
-	return posArgs, flags, nil
+	return positionalArgs, nil
+}
+
+func (p *Parser) GetValue(name string) (any, error) {
+	f, ok := p.Flags[name]
+	if !ok {
+		return nil, fmt.Errorf("Invalid flag: %s", name)
+	}
+	return f.Value, nil
 }
 
 func (p *Parser) Bool(name string, defaultValue bool) {
@@ -55,7 +115,7 @@ func (p *Parser) Bool(name string, defaultValue bool) {
 		Value: defaultValue,
 	}
 	p.Flags[name] = f
-	p.Flags[string(name[0])] = f
+	//p.Flags[string(name[0])] = f
 }
 
 func (p *Parser) Int(name string, defaultValue int) {
@@ -65,7 +125,7 @@ func (p *Parser) Int(name string, defaultValue int) {
 		Value: defaultValue,
 	}
 	p.Flags[name] = f
-	p.Flags[string(name[0])] = f
+	//p.Flags[string(name[0])] = f
 }
 
 func (p *Parser) String(name, defaultValue string) {
@@ -75,19 +135,20 @@ func (p *Parser) String(name, defaultValue string) {
 		Value: defaultValue,
 	}
 	p.Flags[name] = f
-	p.Flags[string(name[0])] = f
+	//p.Flags[string(name[0])] = f
 }
 
-func (p *Parser) Float(name string, defaultValue float32) {
+func (p *Parser) Float(name string, defaultValue float64) {
 	f := Flag{
 		Name:  name,
-		Type:  reflect.TypeFor[float32](),
+		Type:  reflect.TypeFor[float64](),
 		Value: defaultValue,
 	}
 	p.Flags[name] = f
-	p.Flags[string(name[0])] = f
+	//p.Flags[string(name[0])] = f
 }
 
+/*
 func (p *Parser) processBundle(bundle string) ([]Flag, error) {
 	flags := []Flag{}
 	if len(bundle) == 0 {
@@ -102,3 +163,4 @@ func (p *Parser) processBundle(bundle string) ([]Flag, error) {
 	}
 	return flags, nil
 }
+*/

@@ -23,15 +23,15 @@ func serveCommand(conf config.Config, args []string) error {
 	switch len(args) {
 	case 0:
 		port = conf.Port
-	case 2:
-		if args[0] == "-p" {
-			portInt, err := strconv.Atoi(args[1])
-			if err != nil {
-				return fmt.Errorf("Invalid port '%s': %w", args[1], err)
-			}
+	case 1:
+		portInt, err := strconv.Atoi(args[0])
+		if err != nil {
+			return fmt.Errorf("Invalid port '%s': %w", args[0], err)
+		}
+		if portInt >= 0 && portInt <= 65535 {
 			port = portInt
 		} else {
-			return errors.New("Invalid parameters. 'sssg help serve' for usage.")
+			return fmt.Errorf("Invalid port '%s'", args[0])
 		}
 	default:
 		return errors.New("Invalid parameters. 'sssg help serve' for usage.")
